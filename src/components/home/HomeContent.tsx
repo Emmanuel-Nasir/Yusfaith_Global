@@ -216,7 +216,7 @@ export default function HomeContent() {
             {BRANDS.map((brand, index) => (
               <FadeUp key={brand.name} delay={index * 0.06}>
                 <Link
-                  href="/cement/order"
+                  href="/cement"
                   className="group block overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--background)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)] hover:shadow-lg"
                 >
                   <div className="relative aspect-square bg-[var(--surface)]">

@@ -3,17 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, MessageCircle, PackageSearch } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/data/company";
+import { ArrowRight, MessageCircle } from "lucide-react";
+import { SALES_CONTACTS } from "@/data/company";
+import { whatsappLink } from "@/lib/requests";
 import {
   CATEGORY_IMAGES,
   PART_CATEGORIES,
   SPARE_PARTS,
 } from "@/lib/logistics/spare-parts";
 
-const ENQUIRY = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hello Yusfaith Logistics, I am looking for a truck spare part that is not on your website.\nTruck make and model: \nPart needed: "
-)}`;
+const ENQUIRY = whatsappLink(
+  SALES_CONTACTS.generalManager.phone,
+  "Hello Yusfaith, I am looking for a truck spare part that is not on your website.\nTruck make and model: \nPart needed: ",
+  SALES_CONTACTS.generalManager.label
+);
 
 /* Truck spare parts preview on the Logistics page; the store is /logistics/spare-parts */
 export default function SpareParts() {
@@ -39,9 +42,8 @@ export default function SpareParts() {
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-8" style={{ color: "var(--muted)" }}>
               We run our own fleet, so we know what keeps a truck on the road.
-              Order spare parts for heavy-duty trucks online, the same way as
-              cement and building materials, and our team delivers them or has
-              them ready for pickup.
+              Request prices for heavy-duty truck parts online, and our team
+              delivers them or has them ready for pickup.
             </p>
           </div>
 
@@ -52,13 +54,6 @@ export default function SpareParts() {
             >
               Shop Spare Parts
               <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/logistics/spare-parts/track"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-6 py-3.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--gold)]"
-            >
-              <PackageSearch size={17} style={{ color: "var(--gold-text)" }} />
-              Track a parts order
             </Link>
           </div>
         </div>
@@ -102,7 +97,6 @@ export default function SpareParts() {
         </div>
 
         <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" style={{ color: "var(--muted)" }}>
-          Prices are rough estimates and are confirmed by our team before you pay.
           Can&apos;t find a part?
           <a
             href={ENQUIRY}

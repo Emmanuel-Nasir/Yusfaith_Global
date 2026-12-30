@@ -11,7 +11,6 @@ import {
   ChevronDown,
   Menu,
   X,
-  UserRound,
   ArrowRight,
 } from "lucide-react";
 
@@ -187,19 +186,6 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
-
-          <Link
-            href="/account"
-            onClick={closeMenus}
-            className="group flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 hover:border-[#e5b72e] hover:shadow-[0_0_18px_rgba(229,183,46,0.35)]"
-          >
-            <UserRound size={17} />
-            Account
-            <ArrowUpRight
-              size={14}
-              className="opacity-0 transition-opacity group-hover:opacity-100"
-            />
-          </Link>
         </div>
 
         {/* Mobile controls */}
@@ -410,15 +396,6 @@ export default function Navbar() {
                   {link.name}
                 </Link>
               ))}
-
-              <Link
-                href="/account"
-                onClick={closeMenus}
-                className="btn-primary mt-6"
-              >
-                <UserRound size={18} />
-                Account
-              </Link>
             </div>
           </motion.div>
         )}

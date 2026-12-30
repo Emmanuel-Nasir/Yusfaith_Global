@@ -12,14 +12,16 @@ import "@fontsource/cormorant-garamond/700.css";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import AlertToaster from "@/components/alerts/AlertToaster";
 import HelpChat from "@/components/help/HelpChat";
-import SyncStarter from "@/components/sync/SyncStarter";
+import { BETA } from "@/data/company";
+
 export const metadata: Metadata = {
   title: "Yusfaith Global Enterprises",
   description:
     "Discover Yusfaith Global Enterprises and our businesses across cement distribution, building materials, logistics, real estate, and bakery services.",
   applicationName: "Yusfaith",
+  // Keep the test version out of Google
+  robots: BETA.on ? { index: false, follow: false } : undefined,
   appleWebApp: { capable: true, title: "Yusfaith", statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
@@ -36,13 +38,16 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-  <Navbar />
-  {children}
-  <Footer />
-  <AlertToaster />
-  <HelpChat />
-  <SyncStarter />
-</body>
+        {BETA.on && (
+          <p className="bg-[#ef850f] px-4 py-2 text-center text-sm font-semibold text-[#0f1a3d]">
+            Test version. Please don&apos;t call the numbers on this site or place a real order.
+          </p>
+        )}
+        <Navbar />
+        {children}
+        <Footer />
+        <HelpChat />
+      </body>
     </html>
   );
 }

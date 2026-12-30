@@ -17,11 +17,13 @@ import {
   BUSINESSES,
   COMPANY,
   LOCATIONS,
-  WHATSAPP_NUMBER,
+  SALES_CONTACTS,
   mapsEmbed,
   mapsLink,
   telLink,
 } from "@/data/company";
+import SendOptions from "@/components/shop/SendOptions";
+import { whatsappLink } from "@/lib/requests";
 
 /* ---------- Small shared pieces ---------- */
 
@@ -63,10 +65,6 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 const inputClass =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3.5 text-[15px] text-[var(--foreground)] outline-none transition focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/25";
-
-function whatsappLink(text: string) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-}
 
 /* ---------- Form ---------- */
 
@@ -168,7 +166,11 @@ export default function ContactContent() {
       Icon: MessageCircle,
       title: "Chat on WhatsApp",
       detail: "Quick replies from our sales team",
-      href: whatsappLink("Hello Yusfaith, I would like to make an enquiry."),
+      href: whatsappLink(
+        SALES_CONTACTS.generalManager.phone,
+        "Hello Yusfaith, I would like to make an enquiry.",
+        SALES_CONTACTS.generalManager.label
+      ),
       external: true,
     },
     {
@@ -292,43 +294,20 @@ export default function ContactContent() {
                       className="mt-4 text-2xl font-bold"
                       style={{ color: "var(--foreground)" }}
                     >
-                      Thank you, {submitted.name.split(" ")[0]}.
+                      Your message is ready, {submitted.name.trim().split(" ")[0]}.
                     </h3>
                     <p
-                      className="mt-3 text-[15px] leading-7"
+                      className="mb-6 mt-3 text-[15px] leading-7"
                       style={{ color: "var(--muted)" }}
                     >
-                      <strong style={{ color: "var(--foreground)" }}>
-                        Demo only:
-                      </strong>{" "}
-                      this enquiry has not been sent to Yusfaith. In the full
-                      website it will go straight to the sales team. To reach
-                      them now, send the same message on WhatsApp or by email:
+                      Open WhatsApp and press Send. We only get your message after
+                      you send it.
                     </p>
+                    <SendOptions
+                      message={enquirySummary(submitted)}
+                    />
 
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      <a
-                        href={whatsappLink(enquirySummary(submitted))}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#ef850f] px-6 py-3 text-sm font-bold text-[#0f1a3d] transition hover:-translate-y-0.5 hover:bg-[#ff9a26]"
-                      >
-                        <MessageCircle size={17} />
-                        Send on WhatsApp
-                      </a>
-                      <a
-                        href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(
-                          `Website enquiry: ${submitted.business}`
-                        )}&body=${encodeURIComponent(enquirySummary(submitted))}`}
-                        className="inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold transition hover:-translate-y-0.5"
-                        style={{
-                          borderColor: "var(--border)",
-                          color: "var(--foreground)",
-                        }}
-                      >
-                        <Mail size={17} />
-                        Send by email
-                      </a>
+                    <div className="mt-4">
                       <button
                         type="button"
                         onClick={() => setSubmitted(null)}
@@ -419,8 +398,8 @@ export default function ContactContent() {
                     </Field>
 
                     <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
-                      <p className="text-xs" style={{ color: "var(--muted)" }}>
-                        Demo form: messages are not sent yet.
+                      <p className="text-sm" style={{ color: "var(--muted)" }}>
+                        Next, send it on WhatsApp.
                       </p>
                       <button
                         type="submit"
@@ -430,7 +409,7 @@ export default function ContactContent() {
                           color: "var(--button-text)",
                         }}
                       >
-                        Send Enquiry
+                        Continue
                         <Send
                           size={17}
                           className="transition-transform duration-300 group-hover:translate-x-1"
@@ -490,8 +469,8 @@ export default function ContactContent() {
                 Ordering cement or materials in bulk?
               </p>
               <p className="mt-3 text-sm leading-6 text-white/80">
-                Browse products and place a demo order online, then our team
-                confirms price, payment and delivery.
+                Pick your products online and send us the request. Our team
+                replies with the price and delivery cost.
               </p>
               <Link
                 href="/cement"

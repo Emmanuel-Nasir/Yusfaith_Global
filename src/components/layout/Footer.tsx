@@ -8,15 +8,7 @@ import {
   MapPin,
 } from "lucide-react";
 
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaTiktok,
-  FaLinkedinIn,
-  FaYoutube,
-  FaWhatsapp,
-} from "react-icons/fa6";
-
+import { COMPANY } from "@/data/company";
 
 const businesses = [
   { name: "Cement Depot", href: "/cement" },
@@ -154,62 +146,18 @@ export default function Footer() {
                 <p>Adeoyo, off Ring Road, Ibadan.</p>
               </div>
 
-              <div>
-                <p className="font-semibold text-white">
-                  Osun State
-                </p>
-                <p>Osun Depot</p>
-              </div>
-
               <a
-                href="mailto:olasunkanmidepot1985@gmail.com"
+                href={`mailto:${COMPANY.email}`}
                 className="inline-flex items-center gap-2 break-all text-[#ff9a26] hover:underline"
               >
                 <Mail size={16} className="shrink-0" />
-                olasunkanmidepot1985@gmail.com
+                {COMPANY.email}
               </a>
             </div>
           </div>
         </div>
 
-    
-        {/* Social Media Section */}
-        <div className="mt-14 border-t border-white/15 pt-10">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <h3 className="font-heading text-2xl font-semibold text-[#ff9a26]">
-                Connect With Us
-              </h3>
-
-              <p className="mt-2 max-w-md text-sm leading-7 text-white/65">
-                Follow Yusfaith Global Enterprises for company news,
-                business updates, projects and opportunities.
-              </p>
-            </div>
-
-            
-<div className="flex flex-wrap items-center gap-3">
-  {[
-    { name: "Facebook", Icon: FaFacebookF },
-    { name: "Instagram", Icon: FaInstagram },
-    { name: "TikTok", Icon: FaTiktok },
-    { name: "LinkedIn", Icon: FaLinkedinIn },
-    { name: "YouTube", Icon: FaYoutube },
-    { name: "WhatsApp", Icon: FaWhatsapp },
-  ].map(({ name, Icon }) => (
-    <div
-      key={name}
-      title={`${name} — official link coming soon`}
-      aria-label={`${name} — official link coming soon`}
-      className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ef850f]/35 bg-white/5 text-[#ff9a26] transition-all duration-300 hover:-translate-y-1 hover:border-[#ff9a26] hover:bg-[#ef850f]/15"
-    >
-      <Icon size={20} />
-    </div>
-  ))}
-</div>
-
-          </div>
-        </div>
+        {/* Social media links go here once Yusfaith supplies the official pages */}
 
         {/* Copyright Bar */}
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/20 pt-7 text-xs text-white/60 sm:flex-row sm:items-center">

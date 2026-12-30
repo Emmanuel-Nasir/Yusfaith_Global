@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 
-/* Lets staff (and any customer who wants to) add Yusfaith to their phone's
-   Home Screen as an app. On iPhone this is required for alerts. */
+export const dynamic = "force-static";
+
+/* Lets customers add Yusfaith to their phone's Home Screen. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Yusfaith Global Enterprises",
     short_name: "Yusfaith",
-    description: "Order cement, building materials, spare parts and bakery products, and follow your order.",
+    description: "Request prices for cement, building materials, truck spare parts and bakery products.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -16,45 +16,6 @@ export type MaterialProduct = {
   description: string;
   image: string;
   unit: string;
-  samplePrice: number;
-};
-
-export type CartItem = {
-  productId: string;
-  quantity: number;
-};
-
-export type Fulfillment = "delivery" | "pickup";
-export type PaymentMethod = "bank-transfer" | "card" | "quotation";
-
-export type MaterialOrder = {
-  id: string;
-  createdAt: string;
-  customer: {
-    name: string;
-    phone: string;
-    email: string;
-    location: string;
-    address: string;
-    notes: string;
-  };
-  fulfillment: Fulfillment;
-  paymentMethod: PaymentMethod;
-  paymentStatus: "not-paid";
-  status: "received";
-  items: {
-    productId: string;
-    name: string;
-    image: string;
-    unit: string;
-    quantity: number;
-    unitPrice: number;
-    subtotal: number;
-  }[];
-  subtotal: number;
-  deliveryEstimate: number;
-  estimatedTotal: number;
-  demo: true;
 };
 
 const root = "/images/building-materials/";
@@ -67,7 +28,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Metal roofing sheets for residential and commercial projects.",
     image: root + "materials-longspan-roofing.jpg",
     unit: "sheet",
-    samplePrice: 16500,
   },
   {
     id: "galvanized-roofing",
@@ -76,7 +36,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Galvanized roofing sheets for building projects.",
     image: root + "materials-galvanized-roofing.jpg",
     unit: "sheet",
-    samplePrice: 13500,
   },
   {
     id: "iron-rods",
@@ -85,7 +44,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Steel reinforcement for foundations, beams and columns.",
     image: root + "materials-iron-rods.jpg",
     unit: "length",
-    samplePrice: 12500,
   },
   {
     id: "binding-wire",
@@ -94,7 +52,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Binding wire for reinforcement work.",
     image: root + "materials-binding-wire.jpg",
     unit: "roll",
-    samplePrice: 18000,
   },
   {
     id: "concrete-blocks",
@@ -103,7 +60,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Concrete blocks for construction and partition walls.",
     image: root + "materials-concrete-blocks.jpg",
     unit: "block",
-    samplePrice: 850,
   },
   {
     id: "sand-granite",
@@ -112,7 +68,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Aggregates for concrete and general construction.",
     image: root + "materials-sand-and-granite.jpg",
     unit: "load",
-    samplePrice: 85000,
   },
   {
     id: "pvc-pipes",
@@ -121,7 +76,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "PVC pipes for water distribution and drainage.",
     image: root + "materials-pvc-pipes.jpg",
     unit: "length",
-    samplePrice: 4200,
   },
   {
     id: "plumbing-fittings",
@@ -130,7 +84,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Pipe connectors and plumbing accessories.",
     image: root + "materials-plumbing-fittings.jpg",
     unit: "set",
-    samplePrice: 3500,
   },
   {
     id: "electrical-conduits",
@@ -139,7 +92,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Protective conduits for electrical installations.",
     image: root + "materials-electrical-conduits.jpg",
     unit: "length",
-    samplePrice: 2800,
   },
   {
     id: "floor-wall-tiles",
@@ -148,7 +100,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Tiles for interior flooring and wall finishes.",
     image: root + "materials-floor-wall-tiles.jpg",
     unit: "carton",
-    samplePrice: 14500,
   },
   {
     id: "ceiling-boards",
@@ -157,7 +108,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Ceiling boards for interior finishing.",
     image: root + "materials-ceiling-boards.jpg",
     unit: "board",
-    samplePrice: 9500,
   },
   // Paints — images are illustrations until Yusfaith sends photos of its paint stock
   {
@@ -167,7 +117,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Water-based paint for interior and exterior walls, in a wide range of colours. Smooth finish that is easy to clean.",
     image: root + "materials-emulsion-paint.jpg",
     unit: "bucket",
-    samplePrice: 38000,
   },
   {
     id: "gloss-paint",
@@ -176,7 +125,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Hard-wearing, shiny oil-based paint for doors, windows, metal and wood.",
     image: root + "materials-gloss-paint.jpg",
     unit: "tin",
-    samplePrice: 16000,
   },
   {
     id: "textured-paint",
@@ -185,7 +133,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Thick, weather-resistant coating that gives exterior walls a durable textured finish.",
     image: root + "materials-textured-paint.jpg",
     unit: "bucket",
-    samplePrice: 42000,
   },
   {
     id: "primer-undercoat",
@@ -194,7 +141,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Prepares new plaster, wood and metal so the top coat sticks better and lasts longer.",
     image: root + "materials-primer-undercoat.jpg",
     unit: "tin",
-    samplePrice: 14000,
   },
   {
     id: "doors-frames",
@@ -203,7 +149,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Doors and frames for building projects.",
     image: root + "materials-doors-frames.jpg",
     unit: "set",
-    samplePrice: 65000,
   },
   {
     id: "timber-planks",
@@ -212,7 +157,6 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "Timber for carpentry and construction.",
     image: root + "materials-timber-planks.jpg",
     unit: "plank",
-    samplePrice: 6500,
   },
   {
     id: "nails-fasteners",
@@ -221,12 +165,10 @@ export const PRODUCTS: MaterialProduct[] = [
     description: "General construction nails and fasteners.",
     image: root + "materials-nails-fasteners.jpg",
     unit: "pack",
-    samplePrice: 4200,
   },
 ];
 
-export const CATEGORIES = [
-  "All",
+export const CATEGORIES: MaterialCategory[] = [
   "Roofing",
   "Steel",
   "Blocks & Aggregates",
@@ -235,31 +177,4 @@ export const CATEGORIES = [
   "Finishing",
   "Paints",
   "Doors & Timber",
-] as const;
-
-export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  "bank-transfer": "Bank Transfer (Demo)",
-  card: "Card Payment (Demo)",
-  quotation: "Request Final Quotation",
-};
-
-export const MAX_QUANTITY_PER_PRODUCT = 100000;
-
-export function getProduct(id: string) {
-  return PRODUCTS.find((product) => product.id === id);
-}
-
-export function formatNaira(amount: number) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-export function calculateDeliveryEstimate(
-  fulfillment: Fulfillment,
-  itemCount: number
-) {
-  return fulfillment === "delivery" && itemCount > 0 ? 25000 : 0;
-}
+];

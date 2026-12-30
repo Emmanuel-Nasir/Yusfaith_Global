@@ -1,254 +1,101 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { Bot, MessageCircle, Phone, Send, Sparkles, UserRound, X } from "lucide-react";
-import { logActivity } from "@/lib/activity-log";
-import { builtInAnswer, HANDOFF, type HandoffKey } from "@/lib/assistant";
-import { telLink } from "@/lib/order-contacts";
+import { useEffect, useState } from "react";
+import { ChevronDown, MessageCircle, Phone, X } from "lucide-react";
+import { SALES_CONTACTS, telLink } from "@/data/company";
+import { whatsappLink } from "@/lib/requests";
 
-/*
-  HELP CHAT
-  An AI assistant answers common questions and hands the customer over to
-  the right Head of Sales or sales rep (call or WhatsApp) when a person is
-  needed. With no AI key set, it uses built-in answers.
-*/
+/* "Need help?": common questions, and the right person to call or message */
 
-type Line = { role: "user" | "assistant"; content: string; handoff?: HandoffKey };
+const QUESTIONS = [
+  {
+    question: "How do I get a price?",
+    answer: "Pick your products, press Request price, and send the message that opens in WhatsApp. We reply with the price.",
+  },
+  {
+    question: "How do I pay?",
+    answer: "By bank transfer, before your order is dispatched or picked up. There is no payment on delivery.",
+  },
+  {
+    question: "Do you deliver?",
+    answer: "Yes, with our own trucks across Ogun, Lagos, Oyo and Osun States. The delivery cost depends on your address and is shown separately.",
+  },
+];
 
-const STORE_KEY = "yusfaith-help-chat";
-const QUICK = ["How do I get a price?", "How do I pay?", "Track my order", "Talk to a person"];
-const GREETING: Line = {
-  role: "assistant",
-  content: "Hello! I'm the Yusfaith assistant. Ask me about prices, payment, delivery or your order. I can also put you through to our sales team.",
-};
-
-function whatsapp(phone: string, question: string) {
-  const intl = phone.replace(/\D/g, "").replace(/^0/, "234");
-  const text = `Hello, I was chatting with the Yusfaith website assistant${question ? ` about: "${question.slice(0, 200)}"` : ""}. Can you help me?`;
-  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
-}
-
-function HandoffCard({ handoff, question }: { handoff: HandoffKey; question: string }) {
-  const group = HANDOFF[handoff];
-  return (
-    <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
-      <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--gold-text)" }}>
-        {group.label}
-      </p>
-      <ul className="mt-2 space-y-2">
-        {group.contacts.map((c) => (
-          <li key={c.phone} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 text-sm">
-              <span className="block font-semibold" style={{ color: "var(--foreground)" }}>{c.name}</span>
-              <span className="block text-xs" style={{ color: "var(--muted)" }}>{c.role} · {c.phone}</span>
-            </span>
-            <span className="flex gap-1.5">
-              <a
-                href={telLink(c.phone)}
-                onClick={() => logActivity({ actor: "Website visitor", actorType: "Customer", category: "Account", action: `Help chat: called ${c.role}`, detail: c.name })}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-bold"
-                style={{ color: "var(--foreground)" }}
-              >
-                <Phone size={13} /> Call
-              </a>
-              <a
-                href={whatsapp(c.phone, question)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => logActivity({ actor: "Website visitor", actorType: "Customer", category: "Account", action: `Help chat: WhatsApp to ${c.role}`, detail: c.name })}
-                className="inline-flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white"
-              >
-                <MessageCircle size={13} /> WhatsApp
-              </a>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+const CONTACTS = [
+  { label: "Dangote cement", name: SALES_CONTACTS.dangote.name, phone: SALES_CONTACTS.dangote.phone },
+  { label: "Lafarge (HBM) cement", name: SALES_CONTACTS.hbm.name, phone: SALES_CONTACTS.hbm.phone },
+  { label: "Deliveries and everything else", name: SALES_CONTACTS.generalManager.name, phone: SALES_CONTACTS.generalManager.phone },
+];
 
 export default function HelpChat() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState<Line[]>([GREETING]);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [ai, setAi] = useState<boolean | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = window.sessionStorage.getItem(STORE_KEY);
-      if (saved) setLines(JSON.parse(saved));
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      window.sessionStorage.setItem(STORE_KEY, JSON.stringify(lines.slice(-30)));
-    } catch {
-      // ignore
-    }
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [lines, open]);
-
-  if (pathname?.startsWith("/admin")) return null; // staff area has its own tools
-
-  const lastQuestion = [...lines].reverse().find((l) => l.role === "user")?.content ?? "";
-
-  async function ask(question: string) {
-    const clean = question.trim().slice(0, 800);
-    if (!clean || busy) return;
-    const next: Line[] = [...lines, { role: "user", content: clean }];
-    setLines(next);
-    setText("");
-    setBusy(true);
-
-    let answer: { reply: string; handoff?: HandoffKey } | null = null;
-    if (ai !== false) {
-      try {
-        const res = await fetch("/api/assistant", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            messages: next.filter((l) => l !== GREETING).map(({ role, content }) => ({ role, content })),
-          }),
-        });
-        if (res.ok) {
-          answer = await res.json();
-          setAi(true);
-        } else if (res.status === 429) {
-          answer = { reply: (await res.json()).error, handoff: "general" };
-        } else {
-          setAi(false);
-        }
-      } catch {
-        setAi(false);
-      }
-    }
-    if (!answer || !answer.reply) answer = builtInAnswer(clean);
-
-    setLines((current) => [...current, { role: "assistant", content: answer!.reply, handoff: answer!.handoff }]);
-    if (answer.handoff) {
-      logActivity({
-        actor: "Website visitor",
-        actorType: "Customer",
-        category: "Account",
-        action: `Help chat handed over to ${HANDOFF[answer.handoff].label}`,
-        detail: clean.slice(0, 80),
-      });
-    }
-    setBusy(false);
-  }
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <>
+    <div className="fixed bottom-4 left-3 z-[70] flex flex-col items-start gap-3 max-lg:[[data-request-bar]_&]:bottom-20 lg:bottom-6 lg:left-6">
+      {open && (
+        <section
+          id="help-panel"
+          aria-label="Help"
+          className="max-h-[min(560px,calc(100dvh-10rem))] w-[min(380px,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 text-[var(--foreground)] shadow-2xl"
+        >
+          <h2 className="text-3xl font-semibold">Need help?</h2>
+          <div className="mt-3 divide-y divide-[var(--border)]">
+            {QUESTIONS.map(({ question, answer }) => (
+              <details key={question} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="pb-4 text-[15px] leading-6 text-[var(--muted)]">{answer}</p>
+              </details>
+            ))}
+          </div>
+
+          <h3 className="mt-5 text-2xl font-semibold">Talk to us</h3>
+          <ul className="mt-2 divide-y divide-[var(--border)]">
+            {CONTACTS.map((contact) => (
+              <li key={contact.label} className="flex items-center justify-between gap-3 py-3">
+                <span className="min-w-0">
+                  <span className="block font-semibold leading-snug">{contact.label}</span>
+                  <span className="block text-sm leading-snug text-[var(--muted)]">{contact.name}</span>
+                </span>
+                <span className="flex shrink-0 gap-2">
+                  <a href={telLink(contact.phone)} aria-label={`Call ${contact.name}`} className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] hover:border-[var(--gold)]">
+                    <Phone size={17} />
+                  </a>
+                  <a
+                    href={whatsappLink(contact.phone, "Hello, I have a question from the Yusfaith website.", contact.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${contact.name}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ef850f] text-[#0f1a3d] hover:bg-[#ff9a26]"
+                  >
+                    <MessageCircle size={18} />
+                  </a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close help chat" : "Open help chat"}
-        className="fixed bottom-24 right-4 z-[150] inline-flex items-center gap-2 rounded-full bg-[#0f1a3d] px-5 py-3.5 text-sm font-bold text-white shadow-2xl ring-2 ring-[#ef850f]/60 transition hover:scale-[1.03] lg:bottom-6 lg:right-6"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls="help-panel"
+        className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0f1a3d] px-5 text-sm font-bold text-white shadow-lg ring-1 ring-white/25"
       >
         {open ? <X size={18} /> : <MessageCircle size={18} />}
-        {open ? "Close" : "Need help?"}
+        {open ? "Close" : "Help"}
       </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.section
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            aria-label="Help chat"
-            className="fixed bottom-40 right-4 z-[150] flex max-h-[min(620px,calc(100vh-11rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--background)] shadow-2xl lg:bottom-24 lg:right-6"
-          >
-            <header className="flex items-center gap-3 bg-[#0f1a3d] px-5 py-4 text-white">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ef850f] text-[#0f1a3d]">
-                <Bot size={18} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">Yusfaith Assistant</span>
-                <span className="flex items-center gap-1 text-xs text-white/70">
-                  <Sparkles size={12} /> {ai === false ? "Quick answers" : "AI assistant"} · our team is one tap away
-                </span>
-              </span>
-            </header>
-
-            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-              {lines.map((line, index) => (
-                <div key={index} className={`flex ${line.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[88%] ${line.role === "user" ? "" : "w-full"}`}>
-                    <div
-                      className={`rounded-2xl px-4 py-2.5 text-sm leading-6 ${
-                        line.role === "user" ? "rounded-br-sm bg-[#0f1a3d] text-white" : "rounded-bl-sm bg-[var(--surface)]"
-                      }`}
-                      style={line.role === "user" ? undefined : { color: "var(--foreground)" }}
-                    >
-                      {line.content}
-                    </div>
-                    {line.handoff && <HandoffCard handoff={line.handoff} question={lastQuestion} />}
-                  </div>
-                </div>
-              ))}
-              {busy && (
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  The assistant is typing…
-                </p>
-              )}
-            </div>
-
-            <div className="border-t border-[var(--border)] px-4 py-3">
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {QUICK.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => ask(q)}
-                    disabled={busy}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold transition hover:border-[var(--gold)] disabled:opacity-50"
-                    style={{ color: "var(--foreground)" }}
-                  >
-                    {q === "Talk to a person" && <UserRound size={12} />}
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  ask(text);
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-[15px] text-[var(--foreground)] outline-none focus:border-[var(--gold)]"
-                  placeholder="Type your question…"
-                  value={text}
-                  maxLength={800}
-                  onChange={(e) => setText(e.target.value)}
-                  aria-label="Your question"
-                />
-                <button
-                  type="submit"
-                  disabled={!text.trim() || busy}
-                  aria-label="Send"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ef850f] text-[#0f1a3d] disabled:opacity-40"
-                >
-                  <Send size={17} />
-                </button>
-              </form>
-              <p className="mt-2 text-[11px] leading-4" style={{ color: "var(--muted)" }}>
-                Automatic answers can be wrong. Prices and payments are only confirmed by our staff. Never share card details or PINs here.
-              </p>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-    </>
+    </div>
   );
 }

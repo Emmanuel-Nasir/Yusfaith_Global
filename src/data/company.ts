@@ -4,6 +4,19 @@
   Source: client documents and WhatsApp messages from Mr Wale.
 */
 
+/*
+  BETA TEST
+  While "on" is true:
+  - WhatsApp requests go to the real staff, marked "[Website test]". Put a
+    number in "whatsapp" to send them all to one test phone instead
+  - a "Test version" bar shows, and Google is asked not to list the site
+  AT LAUNCH: set on to false. The test marks then disappear.
+*/
+export const BETA = {
+  on: true,
+  whatsapp: "", // e.g. "08012345678"
+};
+
 export const COMPANY = {
   name: "Yusfaith Global Enterprises",
   // Name used with Dangote Cement customers (the Lafarge business uses Yusfaith)
@@ -66,25 +79,8 @@ export const LOCATIONS = [
     label: "Office · Ibadan",
     address: "Adeoyo, off Ring Road, Ibadan, Oyo State",
   },
-  {
-    city: "Osun",
-    state: "Osun State",
-    label: "Osun Depot",
-    // TODO: replace with the Osun depot's own address (head office address for now)
-    address:
-      "KM 6, Lagos–Abeokuta Expressway, Ile-Ise Awo, beside Sholanke Filling Station, Abeokuta, Ogun State",
-  },
+  // Osun depot: add it here once Yusfaith supplies its address
 ];
-
-// Person in charge of each state's branch. New requests for that state are
-// sent to them, as well as the Head of Sales, the General Manager and the CEO.
-// TODO: names and phone numbers to be supplied by Yusfaith.
-export const BRANCH_MANAGERS: Record<string, { name: string; phone: string }> = {
-  "Ogun State": { name: "", phone: "" },
-  "Lagos State": { name: "", phone: "" },
-  "Oyo State": { name: "", phone: "" },
-  "Osun State": { name: "", phone: "" },
-};
 
 // Our partners (named in the company profile brochure)
 // Logos taken from the company profile brochure
@@ -255,7 +251,6 @@ export const AWARD_IMAGES = [1, 2, 3, 4, 9, 10, 12, 13, 14, 15, 17, 18].map(
   (n) => `/images/corporate/awards/award${n}.jpeg`
 );
 
-// TODO: confirm which number Yusfaith uses for WhatsApp (using the first phone for now)
 // Sales contacts shown on the stores (from LEADERSHIP, so numbers stay in one place)
 function personByRole(role: string) {
   const person = LEADERSHIP.find((p) => p.role === role);
@@ -267,17 +262,13 @@ export const SALES_CONTACTS = {
   generalManager: { label: "General Manager", ...personByRole("General Manager") },
 };
 
-// Company bank account(s) customers pay into by transfer.
-// TODO: fill in from Yusfaith (get it in writing from the MD/GM). While this list is
-// empty the site shows "call us for account details" instead of a number.
-// Example: { bank: "First Bank", accountName: "Yusfaith Global Enterprises", accountNumber: "0123456789" }
-export type BankAccount = { bank: string; accountName: string; accountNumber: string };
-export const BANK_ACCOUNTS: BankAccount[] = [];
-
 // Logistics line (meeting notes, Nov 2026): deliveries and truck spare parts
 export const LOGISTICS_PHONE = "08136979918";
 
-export const WHATSAPP_NUMBER = "2348066171815"; // international format, no "+" or leading 0
+/** "08161331881" -> "2348161331881" (the format WhatsApp links need) */
+export function toWhatsAppNumber(localNumber: string) {
+  return `234${localNumber.replace(/\D/g, "").replace(/^(234|0)/, "")}`;
+}
 
 export function mapsLink(address: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
