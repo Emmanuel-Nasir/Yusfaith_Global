@@ -17,6 +17,13 @@ export const BETA = {
   whatsapp: "", // e.g. "08012345678"
 };
 
+/*
+  WEBSITE ADDRESS
+  Fill this in once the domain is bought, e.g. "https://www.example.com.ng"
+  (no slash at the end). The sitemap and shared-link picture need it.
+*/
+export const SITE_URL = "";
+
 export const COMPANY = {
   name: "Yusfaith Global Enterprises",
   // Name used with Dangote Cement customers (the Lafarge business uses Yusfaith)

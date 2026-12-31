@@ -13,12 +13,21 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HelpChat from "@/components/help/HelpChat";
-import { BETA } from "@/data/company";
+import { BETA, SITE_URL } from "@/data/company";
 
 export const metadata: Metadata = {
   title: "Yusfaith Global Enterprises",
   description:
     "Discover Yusfaith Global Enterprises and our businesses across cement distribution, building materials, logistics, real estate, and bakery services.",
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  // The picture shown when a link is shared on WhatsApp, Facebook and so on
+  openGraph: {
+    type: "website",
+    siteName: "Yusfaith Global Enterprises",
+    locale: "en_NG",
+    images: [{ url: "/images/corporate/share.jpg", width: 1200, height: 630, alt: "Yusfaith Global Enterprises head office in Abeokuta" }],
+  },
+  twitter: { card: "summary_large_image" },
   applicationName: "Yusfaith",
   // Keep the test version out of Google
   robots: BETA.on ? { index: false, follow: false } : undefined,
