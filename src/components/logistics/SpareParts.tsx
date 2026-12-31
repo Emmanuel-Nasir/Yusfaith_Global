@@ -14,7 +14,18 @@ import {
 
 const ENQUIRY = whatsappLink(
   SALES_CONTACTS.generalManager.phone,
-  "Hello Yusfaith, I am looking for a truck spare part that is not on your website.\nTruck make and model: \nPart needed: ",
+  [
+    "*TRUCK SPARE PART ENQUIRY*",
+    "",
+    "Good day. I need a part that is not listed on your website:",
+    "",
+    "*Truck make, model and year:* ",
+    "*Part needed:* ",
+    "*Quantity:* ",
+    "*My name:* ",
+    "",
+    "Please tell me if you have it and the price. Thank you.",
+  ].join("\n"),
   SALES_CONTACTS.generalManager.label
 );
 

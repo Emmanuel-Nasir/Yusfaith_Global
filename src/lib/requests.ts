@@ -18,6 +18,7 @@ export type RequestItem = { id: string; name: string; unit: string; quantity: nu
 
 export type RequestDetails = {
   reference: string;
+  date: string;
   business: string;
   name: string;
   fulfillment: Fulfillment;
@@ -45,24 +46,59 @@ export function amount(quantity: number, unit: string) {
 /** A WhatsApp link. In the beta the message is marked as a test. */
 export function whatsappLink(phone: string, text: string, recipient = "Yusfaith") {
   const number = toWhatsAppNumber(BETA.on && BETA.whatsapp ? BETA.whatsapp : phone);
-  const body = BETA.on ? `[Website test, for: ${recipient}]\n${text}` : text;
+  const body = BETA.on ? `[Website test, for: ${recipient}]\n\n${text}` : text;
   return `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
 }
 
+/** Bold in WhatsApp. Stars typed by the customer are removed so they cannot break it. */
+export function bold(text: string) {
+  return `*${text.replace(/\*/g, "").replace(/\s+/g, " ").trim()}*`;
+}
+
+/** A bold heading in capitals */
+export function heading(text: string) {
+  return bold(text.toUpperCase());
+}
+
+/* The WhatsApp message staff receive. Edit the wording here. */
 export function requestMessage(details: RequestDetails, items: RequestItem[]) {
+  const delivery = details.fulfillment === "Delivery";
   const lines = [
-    `Price request ${details.reference}`,
-    details.business,
+    heading("New price request"),
+    `Reference: ${bold(details.reference)}`,
+    `Date: ${details.date}`,
+    `Business: ${details.business}`,
     "",
-    ...items.map((item) => `- ${item.name}: ${amount(item.quantity, item.unit)}`),
+    `Good day. My name is ${bold(details.name)}. Please send me your price for the following:`,
     "",
-    details.fulfillment === "Delivery"
-      ? `Delivery to: ${details.address}, near ${details.landmark} (${details.state})`
-      : `Pickup from: ${details.branch}`,
-    `Name: ${details.name}`,
+    heading(items.length === 1 ? "Product" : `Products (${items.length})`),
+    ...items.map((item, index) => `${index + 1}. ${item.name}: ${bold(amount(item.quantity, item.unit))}`),
+    "",
   ];
-  if (details.notes) lines.push(`Notes: ${details.notes}`);
-  lines.push("", "Please send me the price, including any delivery cost.");
+
+  if (delivery) {
+    lines.push(
+      heading("Deliver to"),
+      `Address: ${details.address}`,
+      `Nearest landmark: ${details.landmark}`,
+      `State: ${details.state}`
+    );
+  } else {
+    lines.push(heading("Pickup from"), details.branch);
+  }
+
+  if (details.notes) lines.push("", heading("Note"), details.notes);
+
+  lines.push(
+    "",
+    heading("Please reply with"),
+    items.length === 1 ? "- Price of the product" : "- Price of each product",
+    ...(delivery ? ["- Delivery cost to my address"] : []),
+    "- Total amount to pay",
+    delivery ? "- When you can deliver" : "- When I can pick it up",
+    "",
+    "Thank you."
+  );
   return lines.join("\n");
 }
 

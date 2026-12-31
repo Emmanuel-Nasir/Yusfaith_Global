@@ -7,13 +7,19 @@ import SendOptions from "@/components/shop/SendOptions";
   prices and photos.
 */
 
+// The customer fills in the blanks inside WhatsApp
 const ENQUIRY = [
-  "Hello Yusfaith Real Estate, I would like to ask about a property.",
-  "I am looking for (house, apartment or land): ",
-  "Location: ",
-  "Budget: ",
-  "My name: ",
-  "My phone number: ",
+  "*PROPERTY ENQUIRY*",
+  "",
+  "Good day. I would like to ask about a property. Here is what I need:",
+  "",
+  "*Type (house, apartment or land):* ",
+  "*Buy or rent:* ",
+  "*Location:* ",
+  "*Budget:* ",
+  "*My name:* ",
+  "",
+  "Please tell me what is available and when I can visit. Thank you.",
 ].join("\n");
 
 export default function RealEstateContent() {

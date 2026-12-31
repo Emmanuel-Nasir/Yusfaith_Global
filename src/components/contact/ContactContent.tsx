@@ -23,7 +23,7 @@ import {
   telLink,
 } from "@/data/company";
 import SendOptions from "@/components/shop/SendOptions";
-import { whatsappLink } from "@/lib/requests";
+import { bold, heading, whatsappLink } from "@/lib/requests";
 
 /* ---------- Small shared pieces ---------- */
 
@@ -113,17 +113,21 @@ function validate(values: FormValues): FormErrors {
 }
 
 function enquirySummary(values: FormValues) {
-  return [
-    `Hello Yusfaith, my name is ${values.name.trim()}.`,
-    `Enquiry: ${values.business}`,
+  const lines = [
+    heading("New website enquiry"),
+    `About: ${bold(values.business)}`,
     "",
+    `Good day. My name is ${bold(values.name)}.`,
+    "",
+    heading("Message"),
     values.message.trim(),
     "",
+    heading("My contact"),
     `Phone: ${values.phone.trim()}`,
-    values.email.trim() ? `Email: ${values.email.trim()}` : "",
-  ]
-    .filter((line, index, all) => line !== "" || all[index - 1] !== "")
-    .join("\n");
+  ];
+  if (values.email.trim()) lines.push(`Email: ${values.email.trim()}`);
+  lines.push("", "Thank you.");
+  return lines.join("\n");
 }
 
 /* ---------- Page ---------- */

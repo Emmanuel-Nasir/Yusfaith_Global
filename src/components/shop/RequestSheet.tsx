@@ -117,6 +117,7 @@ export default function RequestSheet({
 
     const details: RequestDetails = {
       reference: createReference(idPrefix),
+      date: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
       business,
       name: form.name.trim(),
       fulfillment: form.fulfillment,
